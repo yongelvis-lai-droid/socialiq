@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SocialIQ — Meta Dashboard</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#f5f5f7;color:#1a1a1a;font-size:13px}
+:root{--purple:#7c5cbf;--purple-light:#ede9f8;--purple-mid:#b39ddb;--ig:#e1306c;--ig-light:#fce4ec;--fb:#1877f2;--fb-light:#e3f2fd;--gray-50:#f8f8f8;--gray-100:#f0f0f0;--gray-200:#e4e4e4;--gray-300:#d0d0d0;--gray-500:#9e9e9e;--gray-700:#555;--gray-900:#1a1a1a;--white:#fff;--radius:8px;--radius-lg:12px}
+.app{display:flex;height:100vh;background:#f5f5f7}
+.sidebar{width:188px;background:var(--white);border-right:1px solid var(--gray-200);display:flex;flex-direction:column;flex-shrink:0}
+.logo{padding:18px 16px 14px;border-bottom:1px solid var(--gray-100)}
+.logo-name{font-size:16px;font-weight:700;color:var(--gray-900);letter-spacing:-.3px}
+.logo-name span{color:var(--purple)}
+.logo-sub{font-size:10px;color:var(--gray-500);margin-top:2px;letter-spacing:.3px;text-transform:uppercase}
+.nav{padding:10px 8px;flex:1}
+.nav-item{display:flex;align-items:center;gap:9px;padding:9px 10px;border-radius:var(--radius);cursor:pointer;font-size:13px;color:var(--gray-700);transition:all .15s;margin-bottom:2px;border:none;background:none;width:100%;text-align:left}
+.nav-item:hover{background:var(--gray-50)}
+.nav-item.active{background:var(--purple-light);color:var(--purple);font-weight:500}
+.nav-item i{font-size:16px}
+.nav-section{font-size:10px;font-weight:600;color:var(--gray-500);text-transform:uppercase;letter-spacing:.5px;padding:12px 10px 4px}
+.sidebar-footer{padding:12px 16px;border-top:1px solid var(--gray-100)}
+.team-badge{display:flex;align-items:center;gap:8px}
+.team-avatar{width:28px;height:28px;border-radius:50%;background:var(--purple-light);color:var(--purple);font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.team-name{font-size:12px;font-weight:500;color:var(--gray-900)}
+.team-role{font-size:10px;color:var(--gray-500)}
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden}
+.topbar{background:var(--white);border-bottom:1px solid var(--gray-200);padding:12px 20px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.page-title{font-size:15px;font-weight:600;color:var(--gray-900)}
+.topbar-right{display:flex;align-items:center;gap:8px}
+.period-sel{font-size:12px;padding:6px 10px;border:1px solid var(--gray-200);border-radius:var(--radius);background:var(--white);color:var(--gray-700);cursor:pointer;outline:none}
+.btn{padding:7px 14px;font-size:12px;font-weight:500;border-radius:var(--radius);border:none;cursor:pointer;display:inline-flex;align-items:center;gap:5px;transition:opacity .15s}
+.btn:hover{opacity:.85}
+.btn-primary{background:var(--purple);color:white}
+.btn-ghost{background:var(--white);border:1px solid var(--gray-200);color:var(--gray-700)}
+.content{flex:1;overflow-y:auto;padding:16px 20px;display:flex;flex-direction:column;gap:14px}
+.view{display:none}.view.active{display:flex;flex-direction:column;gap:14px}
+.metrics-row{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.mc{background:var(--white);border:1px solid var(--gray-200);border-radius:var(--radius-lg);padding:14px;border-top:3px solid var(--gray-200)}
+.mc.m1{border-top-color:var(--purple)}.mc.m2{border-top-color:var(--ig)}.mc.m3{border-top-color:var(--fb)}.mc.m4{border-top-color:#f9a825}
+.mc-label{font-size:11px;color:var(--gray-500);font-weight:500;text-transform:uppercase;letter-spacing:.4px;margin-bottom:6px}
+.mc-val{font-size:22px;font-weight:700;color:var(--gray-900)}
+.mc-sub{font-size:11px;color:var(--gray-500);margin-top:3px}
+.mc-sub.good{color:#2e7d32}.mc-sub.accent{color:var(--purple)}
+.row2{display:grid;grid-template-columns:3fr 2fr;gap:14px}
+.card{background:var(--white);border:1px solid var(--gray-200);border-radius:var(--radius-lg);padding:16px}
+.card-title{font-size:13px;font-weight:600;color:var(--gray-900);margin-bottom:12px}
+.card-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.bar-list{display:flex;flex-direction:column;gap:9px}
+.bar-row{display:flex;align-items:center;gap:8px}
+.bar-lbl{font-size:11px;color:var(--gray-700);width:96px;text-align:right;flex-shrink:0}
+.bar-track{flex:1;background:var(--gray-100);border-radius:20px;height:14px;overflow:hidden}
+.bar-fill{height:100%;border-radius:20px;transition:width .5s ease}
+.bar-pct{font-size:11px;font-weight:500;color:var(--gray-700);width:34px}
+.bar-cnt{font-size:10px;color:var(--gray-500);width:24px}
+.top-posts{display:flex;flex-direction:column;gap:6px}
+.post-item{display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--gray-100);border-radius:var(--radius);background:var(--gray-50)}
+.rank{font-size:12px;font-weight:700;color:var(--gray-300);width:16px;flex-shrink:0}
+.rank.gold{color:#f9a825}
+.plat-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.post-info{flex:1;min-width:0}
+.post-cap{font-size:12px;font-weight:500;color:var(--gray-900);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.post-meta{font-size:10px;color:var(--gray-500);margin-top:1px}
+.post-eng{font-size:12px;font-weight:700;color:var(--purple)}
+.cal-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.cal-nav{display:flex;align-items:center;gap:10px}
+.cal-nav-btn{width:28px;height:28px;border-radius:var(--radius);border:1px solid var(--gray-200);background:var(--white);cursor:pointer;font-size:15px;color:var(--gray-700);display:flex;align-items:center;justify-content:center}
+.cal-month{font-size:14px;font-weight:600;color:var(--gray-900)}
+.cal-legend{display:flex;gap:12px}
+.cal-leg{display:flex;align-items:center;gap:4px;font-size:11px;color:var(--gray-500)}
+.cal-leg-dot{width:8px;height:8px;border-radius:50%}
+.cal-wrap{background:var(--white);border:1px solid var(--gray-200);border-radius:var(--radius-lg);overflow:hidden}
+.cal-days-hdr{display:grid;grid-template-columns:repeat(7,1fr);background:var(--gray-50);border-bottom:1px solid var(--gray-200)}
+.cal-day-name{padding:8px 4px;text-align:center;font-size:10px;font-weight:600;color:var(--gray-500);text-transform:uppercase;letter-spacing:.5px}
+.cal-cells{display:grid;grid-template-columns:repeat(7,1fr)}
+.cal-cell{min-height:72px;border-right:1px solid var(--gray-100);border-bottom:1px solid var(--gray-100);padding:6px;cursor:pointer;transition:background .1s}
+.cal-cell:hover{background:var(--gray-50)}
+.cal-cell.today{background:var(--purple-light)}
+.cal-cell.other-m{opacity:.3}
+.cal-cell:nth-child(7n){border-right:none}
+.cal-num{font-size:11px;color:var(--gray-500);font-weight:500;margin-bottom:3px}
+.cal-cell.today .cal-num{color:var(--purple);font-weight:700}
+.cpill{font-size:9px;padding:2px 5px;border-radius:3px;margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:500}
+.cpill.ig{background:var(--ig-light);color:#880e4f}
+.cpill.fb{background:var(--fb-light);color:#0d47a1}
+.form-wrap{background:var(--white);border:1px solid var(--gray-200);border-radius:var(--radius-lg);padding:18px}
+.form-section{font-size:10px;font-weight:700;color:var(--purple);text-transform:uppercase;letter-spacing:.6px;padding:10px 0 6px;border-bottom:1px solid var(--purple-light);margin-bottom:10px}
+.form-section:first-child{padding-top:0}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+.form-grid.cols3{grid-template-columns:1fr 1fr 1fr}
+.field{display:flex;flex-direction:column;gap:4px}
+.field label{font-size:11px;font-weight:600;color:var(--gray-500);text-transform:uppercase;letter-spacing:.4px}
+.field input,.field select,.field textarea{padding:8px 10px;border:1px solid var(--gray-200);border-radius:var(--radius);font-size:12px;color:var(--gray-900);background:var(--white);outline:none;font-family:inherit;transition:border-color .15s}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--purple)}
+.field textarea{resize:vertical;min-height:52px}
+.form-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:12px}
+.alert{padding:8px 12px;border-radius:var(--radius);font-size:12px;margin-top:8px}
+.alert.success{background:#e8f5e9;color:#2e7d32;border:1px solid #a5d6a7}
+.alert.error{background:#fce4ec;color:#880e4f;border:1px solid #f48fb1}
+.empty{text-align:center;padding:24px;color:var(--gray-500);font-size:12px}
+.pill{font-size:10px;padding:2px 8px;border-radius:20px;font-weight:500}
+.pill.ig{background:var(--ig-light);color:#880e4f}
+.pill.fb{background:var(--fb-light);color:#0d47a1}
+.modal-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:100;align-items:center;justify-content:center}
+.modal-bg.open{display:flex}
+.modal{background:var(--white);border-radius:var(--radius-lg);padding:18px;width:340px;border:1px solid var(--gray-200)}
+.modal-title{font-size:14px;font-weight:600;margin-bottom:12px;color:var(--gray-900)}
+.modal-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:12px}
+</style>
+</head>
+<body>
+
+<div class="app">
+  <div class="sidebar">
+    <div class="logo">
+      <div class="logo-name">Social<span>IQ</span></div>
+      <div class="logo-sub">Meta Dashboard</div>
+    </div>
+    <div class="nav">
+      <div class="nav-section">Analytics</div>
+      <button class="nav-item active" onclick="switchView('insights',this)"><i class="ti ti-chart-bar" aria-hidden="true"></i> Insights</button>
+      <div class="nav-section">Planning</div>
+      <button class="nav-item" onclick="switchView('calendar',this)"><i class="ti ti-calendar" aria-hidden="true"></i> Calendar</button>
+      <button class="nav-item" onclick="switchView('log',this)"><i class="ti ti-edit" aria-hidden="true"></i> Log a post</button>
+      <button class="nav-item" onclick="switchView('posts',this)"><i class="ti ti-list" aria-hidden="true"></i> All posts</button>
+    </div>
+    <div class="sidebar-footer">
+      <div class="team-badge">
+        <div class="team-avatar">VI</div>
+        <div><div class="team-name">Vitrox Team</div><div class="team-role">Social Media</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="main">
+    <div class="topbar">
+      <span class="page-title" id="page-title">Insights</span>
+      <div class="topbar-right">
+        <select class="period-sel" id="period" onchange="loadInsights()">
+          <option value="7">Last 7 days</option>
+          <option value="30" selected>Last 30 days</option>
+          <option value="60">Last 60 days</option>
+        </select>
+        <button class="btn btn-primary" onclick="switchView('log', document.querySelectorAll('.nav-item')[2])"><i class="ti ti-plus" style="font-size:14px" aria-hidden="true"></i> Log post</button>
+      </div>
+    </div>
+
+    <div class="content">
+      <div class="view active" id="view-insights">
+        <div class="metrics-row" id="metrics-row"></div>
+        <div class="row2">
+          <div class="card">
+            <div class="card-head">
+              <span class="card-title">Engagement by content type</span>
+              <select class="period-sel" id="plat-filter" onchange="renderTypeChart()" style="font-size:11px;padding:4px 8px">
+                <option value="all">All platforms</option>
+                <option value="Instagram">Instagram</option>
+                <option value="Facebook">Facebook</option>
+              </select>
+            </div>
+            <div class="bar-list" id="bar-type"></div>
+          </div>
+          <div class="card">
+            <div class="card-title">Top performing posts</div>
+            <div class="top-posts" id="top-posts"></div>
+          </div>
+        </div>
+        <div class="row2">
+          <div class="card">
+            <div class="card-title">Best days to post</div>
+            <div class="bar-list" id="bar-day"></div>
+          </div>
+          <div class="card">
+            <div class="card-title">Platform breakdown</div>
+            <div class="bar-list" id="bar-plat"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="view" id="view-calendar">
+        <div class="cal-header">
+          <div class="cal-nav">
+            <button class="cal-nav-btn" onclick="changeMonth(-1)">&#8249;</button>
+            <span class="cal-month" id="cal-lbl"></span>
+            <button class="cal-nav-btn" onclick="changeMonth(1)">&#8250;</button>
+          </div>
+          <div class="cal-legend">
+            <div class="cal-leg"><div class="cal-leg-dot" style="background:var(--ig)"></div>Instagram</div>
+            <div class="cal-leg"><div class="cal-leg-dot" style="background:var(--fb)"></div>Facebook</div>
+          </div>
+        </div>
+        <div class="cal-wrap">
+          <div class="cal-days-hdr">
+            <div class="cal-day-name">Sun</div><div class="cal-day-name">Mon</div><div class="cal-day-name">Tue</div><div class="cal-day-name">Wed</div><div class="cal-day-name">Thu</div><div class="cal-day-name">Fri</div><div class="cal-day-name">Sat</div>
+          </div>
+          <div class="cal-cells" id="cal-cells"></div>
+        </div>
+      </div>
+
+      <div class="view" id="view-log">
+        <div class="form-wrap">
+          <div class="form-section">Post details</div>
+          <div class="form-grid">
+            <div class="field"><label>Date posted *</label><input type="date" id="f-date"></div>
+            <div class="field"><label>Time posted</label><input type="time" id="f-time"></div>
+            <div class="field"><label>Platform *</label>
+              <select id="f-platform"><option value="">— select —</option><option>Instagram</option><option>Facebook</option></select>
+            </div>
+            <div class="field"><label>Content type *</label>
+              <select id="f-type"><option value="">— select —</option><option>Reel</option><option>Carousel</option><option>Static Image</option><option>Story</option><option>Video</option><option>Live</option></select>
+            </div>
+            <div class="field"><label>Topic / Category</label>
+              <select id="f-cat"><option value="">— select —</option><option>Educational</option><option>Behind the Scenes</option><option>Product / Promo</option><option>Engagement</option><option>Lifestyle</option><option>News / Update</option></select>
+            </div>
+            <div class="field"><label>Status</label>
+              <select id="f-status"><option>Published</option><option>Scheduled</option><option>Draft</option></select>
+            </div>
+            <div class="field" style="grid-column:1/-1"><label>Caption summary</label><textarea id="f-caption" placeholder="Brief description of the post…" rows="2"></textarea></div>
+          </div>
+          <div class="form-section">Metrics — fill in after posting</div>
+          <div class="form-grid cols3">
+            <div class="field"><label>Likes</label><input type="number" id="f-likes" min="0" placeholder="0"></div>
+            <div class="field"><label>Comments</label><input type="number" id="f-comments" min="0" placeholder="0"></div>
+            <div class="field"><label>Shares</label><input type="number" id="f-shares" min="0" placeholder="0"></div>
+            <div class="field"><label>Reach</label><input type="number" id="f-reach" min="0" placeholder="0"></div>
+            <div class="field"><label>Hashtags #</label><input type="number" id="f-hash" min="0" placeholder="0"></div>
+            <div class="field"><label>Boosted?</label><select id="f-boost"><option>No</option><option>Yes</option></select></div>
+          </div>
+          <div class="form-section">Optional</div>
+          <div class="form-grid">
+            <div class="field"><label>Campaign</label><input type="text" id="f-campaign" placeholder="e.g. June launch"></div>
+            <div class="field"><label>Notes</label><input type="text" id="f-notes" placeholder="Anything worth noting…"></div>
+          </div>
+          <div class="form-actions">
+            <button class="btn btn-ghost" onclick="clearForm()">Clear</button>
+            <button class="btn btn-primary" onclick="savePost()"><i class="ti ti-check" style="font-size:13px" aria-hidden="true"></i> Save post</button>
+          </div>
+          <div id="form-msg" style="display:none"></div>
+        </div>
+      </div>
+
+      <div class="view" id="view-posts">
+        <div class="card" style="padding:0;overflow:hidden">
+          <div style="padding:14px 16px;border-bottom:1px solid var(--gray-100);display:flex;align-items:center;justify-content:space-between">
+            <span class="card-title" style="margin:0">All posts</span>
+            <select class="period-sel" id="posts-filter" onchange="renderPostsTable()" style="font-size:11px;padding:4px 8px">
+              <option value="all">All platforms</option><option value="Instagram">Instagram</option><option value="Facebook">Facebook</option>
+            </select>
+          </div>
+          <div id="posts-table-wrap" style="overflow-x:auto"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-bg" id="modal-bg">
+  <div class="modal">
+    <div class="modal-title" id="modal-title">Add post to calendar</div>
+    <div class="form-grid" style="margin-bottom:0">
+      <div class="field"><label>Platform</label><select id="m-plat"><option>Instagram</option><option>Facebook</option></select></div>
+      <div class="field"><label>Type</label><select id="m-type"><option>Reel</option><option>Carousel</option><option>Static Image</option><option>Story</option><option>Video</option></select></div>
+      <div class="field" style="grid-column:1/-1"><label>Caption idea</label><input type="text" id="m-cap" placeholder="Brief idea…"></div>
+      <div class="field"><label>Status</label><select id="m-status"><option>Scheduled</option><option>Draft</option><option>Published</option></select></div>
+      <div class="field"><label>Campaign</label><input type="text" id="m-campaign" placeholder="Optional"></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="saveCalPost()">Add to calendar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const DAYS=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const PLAT_COLOR={Instagram:'#e1306c',Facebook:'#1877f2'};
+const TYPE_COLORS=['#7c5cbf','#e1306c','#1877f2','#f9a825','#2e7d32','#00838f'];
+
+function getPosts(){try{return JSON.parse(localStorage.getItem('siq_posts')||'[]')}catch(e){return[]}}
+function savePosts(p){localStorage.setItem('siq_posts',JSON.stringify(p))}
+function getCalPosts(){try{return JSON.parse(localStorage.getItem('siq_cal')||'[]')}catch(e){return[]}}
+function saveCalPosts(p){localStorage.setItem('siq_cal',JSON.stringify(p))}
+function fmtNum(n){n=Number(n)||0;if(n>=1000000)return(n/1000000).toFixed(1)+'M';if(n>=1000)return(n/1000).toFixed(1)+'K';return String(Math.round(n))}
+function calcEng(l,c,s,r){const num=(Number(l)||0)+(Number(c)||0)+(Number(s)||0);const reach=Number(r)||0;return reach>0?parseFloat((num/reach*100).toFixed(1)):0}
+
+function seedData(){
+  if(getPosts().length>0)return;
+  const today=new Date();
+  const dAgo=n=>{const d=new Date(today);d.setDate(d.getDate()-n);return d.toISOString().split('T')[0]};
+  const samples=[
+    {date:dAgo(2),platform:'Instagram',type:'Reel',category:'Behind the Scenes',caption:'Behind the scenes of our shoot',likes:342,comments:28,shares:15,reach:4200,hashtags:8,boosted:'No',campaign:'June Campaign',status:'Published'},
+    {date:dAgo(4),platform:'Instagram',type:'Carousel',category:'Educational',caption:'5 tips for better content',likes:289,comments:41,shares:22,reach:3800,hashtags:12,boosted:'No',campaign:'Organic',status:'Published'},
+    {date:dAgo(5),platform:'Facebook',type:'Video',category:'Product / Promo',caption:'New product feature drop',likes:156,comments:12,shares:8,reach:2800,hashtags:3,boosted:'No',campaign:'June Campaign',status:'Published'},
+    {date:dAgo(7),platform:'Instagram',type:'Static Image',category:'Lifestyle',caption:'Team spotlight — meet our crew',likes:210,comments:19,shares:5,reach:3100,hashtags:6,boosted:'No',campaign:'Organic',status:'Published'},
+    {date:dAgo(10),platform:'Facebook',type:'Carousel',category:'Educational',caption:'3 common social media mistakes',likes:178,comments:31,shares:14,reach:2600,hashtags:4,boosted:'No',campaign:'Organic',status:'Published'},
+    {date:dAgo(14),platform:'Instagram',type:'Reel',category:'Product / Promo',caption:'New product launch teaser',likes:412,comments:55,shares:33,reach:5100,hashtags:9,boosted:'Yes',campaign:'Launch',status:'Published'},
+    {date:dAgo(18),platform:'Instagram',type:'Story',category:'Engagement',caption:'Poll: what content do you want?',likes:0,comments:0,shares:0,reach:5600,hashtags:0,boosted:'No',campaign:'Organic',status:'Published'},
+    {date:dAgo(22),platform:'Facebook',type:'Video',category:'Lifestyle',caption:'Day in the life of our team',likes:167,comments:23,shares:11,reach:2400,hashtags:3,boosted:'No',campaign:'Organic',status:'Published'},
+    {date:dAgo(25),platform:'Instagram',type:'Carousel',category:'Behind the Scenes',caption:'How we make our content',likes:267,comments:38,shares:19,reach:3400,hashtags:7,boosted:'No',campaign:'Organic',status:'Published'},
+    {date:dAgo(30),platform:'Facebook',type:'Static Image',category:'Product / Promo',caption:'Monthly new arrivals',likes:189,comments:14,shares:7,reach:3200,hashtags:5,boosted:'No',campaign:'Organic',status:'Published'},
+    {date:dAgo(35),platform:'Instagram',type:'Reel',category:'Educational',caption:'How to grow your Instagram',likes:521,comments:67,shares:48,reach:6800,hashtags:11,boosted:'No',campaign:'Organic',status:'Published'},
+    {date:dAgo(40),platform:'Facebook',type:'Carousel',category:'Educational',caption:'Facebook ads guide for beginners',likes:145,comments:28,shares:22,reach:2100,hashtags:2,boosted:'No',campaign:'Organic',status:'Published'},
+  ].map(p=>({...p,day:DAYS[new Date(p.date+'T12:00:00').getDay()],eng:calcEng(p.likes,p.comments,p.shares,p.reach)}));
+  savePosts(samples);
+  const calSamples=[
+    {date:new Date(today.getFullYear(),today.getMonth(),today.getDate()+2).toISOString().split('T')[0],platform:'Instagram',type:'Reel',caption:'June wrap up reel',status:'Scheduled',campaign:'June Campaign'},
+    {date:new Date(today.getFullYear(),today.getMonth(),today.getDate()+4).toISOString().split('T')[0],platform:'Facebook',type:'Video',caption:'Product spotlight video',status:'Draft',campaign:'Organic'},
+    {date:new Date(today.getFullYear(),today.getMonth(),today.getDate()+6).toISOString().split('T')[0],platform:'Instagram',type:'Carousel',caption:'Team behind the scenes',status:'Scheduled',campaign:'July Kickoff'},
+  ];
+  saveCalPosts(calSamples);
+}
+
+let calYear,calMonth,modalDate='';
+
+function switchView(name,el){
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('view-'+name).classList.add('active');
+  document.getElementById('page-title').textContent={insights:'Insights',calendar:'Content calendar',log:'Log a post',posts:'All posts'}[name];
+  document.getElementById('period').style.display=name==='insights'?'block':'none';
+  if(name==='insights')loadInsights();
+  if(name==='calendar')renderCalendar();
+  if(name==='posts')renderPostsTable();
+}
+
+function getFiltered(){
+  const days=parseInt(document.getElementById('period').value)||30;
+  const cutoff=new Date();cutoff.setDate(cutoff.getDate()-days);
+  return getPosts().filter(p=>p.status==='Published'&&new Date(p.date+'T12:00:00')>=cutoff);
+}
+
+function loadInsights(){
+  const posts=getFiltered();
+  renderMetrics(posts);renderTypeChart();renderDayChart(posts);renderPlatChart(posts);renderTopPosts(posts);
+}
+
+function renderMetrics(posts){
+  if(!posts.length){document.getElementById('metrics-row').innerHTML='<div class="empty" style="grid-column:1/-1">No published posts in this period. Log some posts to see insights!</div>';return}
+  const totalReach=posts.reduce((s,p)=>s+Number(p.reach||0),0);
+  const engs=posts.map(p=>p.eng||0).filter(v=>v>0);
+  const avgEng=engs.length?parseFloat((engs.reduce((a,b)=>a+b,0)/engs.length).toFixed(1)):0;
+  const typeMap={};posts.forEach(p=>{if(!typeMap[p.type])typeMap[p.type]=[];typeMap[p.type].push(p.eng||0)});
+  const topType=Object.entries(typeMap).sort((a,b)=>(b[1].reduce((x,y)=>x+y,0)/b[1].length)-(a[1].reduce((x,y)=>x+y,0)/a[1].length))[0];
+  const dayMap={};posts.forEach(p=>{if(!dayMap[p.day])dayMap[p.day]=[];dayMap[p.day].push(p.eng||0)});
+  const topDay=Object.entries(dayMap).sort((a,b)=>(b[1].reduce((x,y)=>x+y,0)/b[1].length)-(a[1].reduce((x,y)=>x+y,0)/a[1].length))[0];
+  document.getElementById('metrics-row').innerHTML=`
+    <div class="mc m1"><div class="mc-label">Total reach</div><div class="mc-val">${fmtNum(totalReach)}</div><div class="mc-sub">${posts.length} posts analyzed</div></div>
+    <div class="mc m2"><div class="mc-label">Avg engagement</div><div class="mc-val">${avgEng}%</div><div class="mc-sub good">Based on published posts</div></div>
+    <div class="mc m3"><div class="mc-label">Top content type</div><div class="mc-val" style="font-size:15px">${topType?topType[0]:'—'}</div><div class="mc-sub accent">${topType?parseFloat((topType[1].reduce((a,b)=>a+b,0)/topType[1].length).toFixed(1)):0}% avg eng</div></div>
+    <div class="mc m4"><div class="mc-label">Best posting day</div><div class="mc-val" style="font-size:15px">${topDay?topDay[0]:'—'}</div><div class="mc-sub accent">${topDay?parseFloat((topDay[1].reduce((a,b)=>a+b,0)/topDay[1].length).toFixed(1)):0}% avg eng</div></div>`;
+}
+
+function renderTypeChart(){
+  const pf=document.getElementById('plat-filter').value;
+  const days=parseInt(document.getElementById('period').value)||30;
+  const cutoff=new Date();cutoff.setDate(cutoff.getDate()-days);
+  let posts=getPosts().filter(p=>p.status==='Published'&&new Date(p.date+'T12:00:00')>=cutoff);
+  if(pf!=='all')posts=posts.filter(p=>p.platform===pf);
+  const typeMap={};posts.forEach(p=>{if(!typeMap[p.type])typeMap[p.type]=[];typeMap[p.type].push(p.eng||0)});
+  const data=Object.entries(typeMap).map(([k,v])=>({label:k,value:parseFloat((v.reduce((a,b)=>a+b,0)/v.length).toFixed(1)),count:v.length})).sort((a,b)=>b.value-a.value);
+  renderBars('bar-type',data);
+}
+
+function renderDayChart(posts){
+  const dayOrder=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+  const dayMap={};posts.forEach(p=>{if(!dayMap[p.day])dayMap[p.day]=[];dayMap[p.day].push(p.eng||0)});
+  const data=dayOrder.map(d=>({label:d.slice(0,3),value:dayMap[d]?parseFloat((dayMap[d].reduce((a,b)=>a+b,0)/dayMap[d].length).toFixed(1)):0,count:dayMap[d]?dayMap[d].length:0})).filter(d=>d.value>0);
+  renderBars('bar-day',data);
+}
+
+function renderPlatChart(posts){
+  const platMap={};posts.forEach(p=>{if(!platMap[p.platform])platMap[p.platform]=[];platMap[p.platform].push(p.eng||0)});
+  const data=Object.entries(platMap).map(([k,v])=>({label:k,value:parseFloat((v.reduce((a,b)=>a+b,0)/v.length).toFixed(1)),count:v.length,color:PLAT_COLOR[k]})).sort((a,b)=>b.value-a.value);
+  const max=Math.max(...data.map(d=>d.value),0.1);
+  document.getElementById('bar-plat').innerHTML=data.length?data.map(d=>`<div class="bar-row"><span class="bar-lbl">${d.label}</span><div class="bar-track"><div class="bar-fill" style="width:${Math.round(d.value/max*100)}%;background:${d.color||'#7c5cbf'}"></div></div><span class="bar-pct">${d.value}%</span><span class="bar-cnt">x${d.count}</span></div>`).join(''):'<div class="empty">No data</div>';
+}
+
+function renderBars(id,data){
+  const max=Math.max(...data.map(d=>d.value),0.1);
+  document.getElementById(id).innerHTML=data.length?data.map((d,i)=>`<div class="bar-row"><span class="bar-lbl" title="${d.label}">${d.label}</span><div class="bar-track"><div class="bar-fill" style="width:${Math.round(d.value/max*100)}%;background:${TYPE_COLORS[i%TYPE_COLORS.length]}"></div></div><span class="bar-pct">${d.value}%</span><span class="bar-cnt">${d.count?'x'+d.count:''}</span></div>`).join(''):'<div class="empty">Not enough data</div>';
+}
+
+function renderTopPosts(posts){
+  const top=[...posts].sort((a,b)=>(b.eng||0)-(a.eng||0)).slice(0,4);
+  const medals=['🥇','🥈','🥉'];
+  document.getElementById('top-posts').innerHTML=top.length?top.map((p,i)=>`<div class="post-item"><span class="rank${i===0?' gold':''}">${medals[i]||i+1}</span><div class="plat-dot" style="background:${PLAT_COLOR[p.platform]||'#999'}"></div><div class="post-info"><div class="post-cap">${p.caption||p.type}</div><div class="post-meta">${p.platform} · ${p.type} · ${p.date}</div></div><span class="post-eng">${p.eng||0}%</span></div>`).join(''):'<div class="empty">No posts yet</div>';
+}
+
+function renderCalendar(){
+  document.getElementById('cal-lbl').textContent=MONTHS[calMonth]+' '+calYear;
+  const today=new Date();
+  const firstDay=new Date(calYear,calMonth,1).getDay();
+  const daysInMonth=new Date(calYear,calMonth+1,0).getDate();
+  const daysInPrev=new Date(calYear,calMonth,0).getDate();
+  const allPosts=[...getPosts(),...getCalPosts()];
+  const postMap={};allPosts.forEach(p=>{if(!postMap[p.date])postMap[p.date]=[];postMap[p.date].push(p)});
+  const cells=[];
+  for(let i=0;i<firstDay;i++)cells.push({day:daysInPrev-firstDay+i+1,other:true});
+  for(let d=1;d<=daysInMonth;d++)cells.push({day:d,other:false});
+  while(cells.length%7!==0)cells.push({day:cells.length-daysInMonth-firstDay+1,other:true});
+  document.getElementById('cal-cells').innerHTML=cells.map(c=>{
+    const isToday=!c.other&&c.day===today.getDate()&&calMonth===today.getMonth()&&calYear===today.getFullYear();
+    const dateKey=`${calYear}-${String(calMonth+1).padStart(2,'0')}-${String(c.day).padStart(2,'0')}`;
+    const ps=(!c.other&&postMap[dateKey])?postMap[dateKey].slice(0,2).map(p=>`<div class="cpill ${p.platform==='Instagram'?'ig':'fb'}">${p.caption||p.type}</div>`).join(''):'';
+    return`<div class="cal-cell${c.other?' other-m':''}${isToday?' today':''}" onclick="${!c.other?`openModal('${dateKey}')`:''}" style="${!c.other?'cursor:pointer':'cursor:default'}"><div class="cal-num">${c.day}</div>${ps}</div>`;
+  }).join('');
+}
+
+function changeMonth(d){calMonth+=d;if(calMonth<0){calMonth=11;calYear--}if(calMonth>11){calMonth=0;calYear++}renderCalendar()}
+function openModal(date){modalDate=date;document.getElementById('modal-title').textContent='Add post — '+date;document.getElementById('modal-bg').classList.add('open')}
+function closeModal(){document.getElementById('modal-bg').classList.remove('open')}
+
+function saveCalPost(){
+  const post={date:modalDate,platform:document.getElementById('m-plat').value,type:document.getElementById('m-type').value,caption:document.getElementById('m-cap').value||document.getElementById('m-type').value+' post',status:document.getElementById('m-status').value,campaign:document.getElementById('m-campaign').value};
+  const cal=getCalPosts();cal.push(post);saveCalPosts(cal);
+  closeModal();renderCalendar();
+  document.getElementById('m-cap').value='';document.getElementById('m-campaign').value='';
+}
+
+function clearForm(){
+  ['f-date','f-time','f-platform','f-type','f-cat','f-status','f-caption','f-likes','f-comments','f-shares','f-reach','f-hash','f-boost','f-campaign','f-notes'].forEach(id=>{const el=document.getElementById(id);if(el){el.tagName==='SELECT'?el.selectedIndex=0:el.value=''}});
+  document.getElementById('f-date').valueAsDate=new Date();
+  document.getElementById('f-status').value='Published';
+  document.getElementById('form-msg').style.display='none';
+}
+
+function savePost(){
+  const date=document.getElementById('f-date').value;
+  const platform=document.getElementById('f-platform').value;
+  const type=document.getElementById('f-type').value;
+  if(!date||!platform||!type){showMsg('Please fill in date, platform, and content type.','error');return}
+  const likes=Number(document.getElementById('f-likes').value)||0;
+  const comments=Number(document.getElementById('f-comments').value)||0;
+  const shares=Number(document.getElementById('f-shares').value)||0;
+  const reach=Number(document.getElementById('f-reach').value)||0;
+  const post={date,platform,type,category:document.getElementById('f-cat').value,caption:document.getElementById('f-caption').value,likes,comments,shares,reach,hashtags:Number(document.getElementById('f-hash').value)||0,boosted:document.getElementById('f-boost').value,campaign:document.getElementById('f-campaign').value,notes:document.getElementById('f-notes').value,status:document.getElementById('f-status').value,day:DAYS[new Date(date+'T12:00:00').getDay()],eng:calcEng(likes,comments,shares,reach),time:document.getElementById('f-time').value};
+  const posts=getPosts();posts.unshift(post);savePosts(posts);
+  showMsg('Post saved successfully!','success');clearForm();
+}
+
+function showMsg(msg,type){const el=document.getElementById('form-msg');el.className='alert '+type;el.textContent=msg;el.style.display='block';if(type==='success')setTimeout(()=>el.style.display='none',3000)}
+
+function renderPostsTable(){
+  const filter=document.getElementById('posts-filter').value;
+  let posts=getPosts();
+  if(filter!=='all')posts=posts.filter(p=>p.platform===filter);
+  if(!posts.length){document.getElementById('posts-table-wrap').innerHTML='<div class="empty">No posts yet.</div>';return}
+  document.getElementById('posts-table-wrap').innerHTML=`<table style="width:100%;border-collapse:collapse;table-layout:fixed"><thead><tr style="background:var(--gray-50);border-bottom:1px solid var(--gray-200)"><th style="padding:8px 12px;text-align:left;font-size:11px;font-weight:600;color:var(--gray-500);width:90px">Date</th><th style="padding:8px 12px;text-align:left;font-size:11px;font-weight:600;color:var(--gray-500);width:100px">Platform</th><th style="padding:8px 12px;text-align:left;font-size:11px;font-weight:600;color:var(--gray-500);width:100px">Type</th><th style="padding:8px 12px;text-align:left;font-size:11px;font-weight:600;color:var(--gray-500)">Caption</th><th style="padding:8px 12px;text-align:right;font-size:11px;font-weight:600;color:var(--gray-500);width:70px">Reach</th><th style="padding:8px 12px;text-align:right;font-size:11px;font-weight:600;color:var(--gray-500);width:70px">Eng %</th></tr></thead><tbody>${posts.map(p=>`<tr style="border-bottom:1px solid var(--gray-100)"><td style="padding:8px 12px;font-size:12px;color:var(--gray-700)">${p.date}</td><td style="padding:8px 12px"><span class="pill ${p.platform==='Instagram'?'ig':'fb'}">${p.platform}</span></td><td style="padding:8px 12px;font-size:12px;color:var(--gray-700)">${p.type}</td><td style="padding:8px 12px;font-size:12px;color:var(--gray-900);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${p.caption||'—'}</td><td style="padding:8px 12px;font-size:12px;color:var(--gray-700);text-align:right">${fmtNum(p.reach)}</td><td style="padding:8px 12px;font-size:12px;font-weight:600;color:var(--purple);text-align:right">${p.eng||0}%</td></tr>`).join('')}</tbody></table>`;
+}
+
+window.addEventListener('DOMContentLoaded',()=>{
+  const now=new Date();calYear=now.getFullYear();calMonth=now.getMonth();
+  seedData();
+  document.getElementById('f-date').valueAsDate=new Date();
+  loadInsights();
+  document.getElementById('modal-bg').addEventListener('click',e=>{if(e.target===document.getElementById('modal-bg'))closeModal()});
+});
+</script>
+</body>
+</html>
